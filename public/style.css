@@ -145,7 +145,8 @@ legend { padding: 0; }
 .lane, .track { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; }
 .lane { inset-inline: 0; overflow: hidden; }
 .track {
-  gap: var(--repeat-gap, 80px);
+  column-gap: 24px;
+  column-gap: clamp(18px, 7cqh, 50px);
   left: 0;
   width: max-content;
   will-change: transform;
@@ -153,6 +154,7 @@ legend { padding: 0; }
   letter-spacing: -.052em;
   user-select: none;
 }
+.track > span { flex: none; }
 .controls {
   position: absolute;
   z-index: 1;

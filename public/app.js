@@ -14,17 +14,13 @@ const presenter = byId('presenter');
 const stage = byId('stage');
 const track = byId('track');
 const signText = byId('sign-text');
-const repeats = track.querySelectorAll('.repeat-text');
 const controls = byId('controls');
 const pause = byId('pause');
 
-let frame, controlTimer, wakeLock;
+let animation, controlTimer, wakeLock;
 let run = null;
 let paused = false;
 let gotFullscreen = false;
-let offset = 0;
-let spacing = 0;
-let previousTime = null;
 let wakeRequest = null;
 
 function restoreSettings() {
@@ -85,22 +81,32 @@ async function keepScreenOn(current) {
 
 function measureTrack() {
   if (!run) return;
-  const gap = Math.max(stage.clientWidth * 0.83, 70);
-  track.style.setProperty('--repeat-gap', gap + 'px');
-  spacing = repeats[0].offsetLeft - signText.offsetLeft;
-}
+  const gap = parseFloat(getComputedStyle(track).columnGap);
+  const textWidth = parseFloat(getComputedStyle(signText).width);
+  const spacing = textWidth + gap;
+  const pixelsPerSecond = Math.max(16, stage.clientHeight * speedFactors[run.level - 1]);
 
-function scrollText(now) {
-  if (!run || paused) return;
-  if (previousTime !== null) {
-    const seconds = Math.min((now - previousTime) / 1000, 0.05);
-    const pixelsPerSecond = Math.max(16, stage.clientHeight * speedFactors[run.level - 1]);
-    offset -= seconds * pixelsPerSecond;
-    if (offset <= -spacing && spacing > 0) offset += Math.ceil(-offset / spacing) * spacing;
+  // Keep a spare copy beyond the viewport when the first copy scrolls away.
+  const copies = Math.ceil(stage.clientWidth / spacing) + 2;
+  while (track.children.length > copies) track.lastElementChild.remove();
+  while (track.children.length < copies) {
+    const copy = document.createElement('span');
+    copy.dir = 'auto';
+    copy.setAttribute('aria-hidden', 'true');
+    track.append(copy);
   }
-  previousTime = now;
-  track.style.transform = 'translate3d(' + offset + 'px, 0, 0)';
-  frame = requestAnimationFrame(scrollText);
+  for (const copy of track.children) {
+    if (copy.textContent !== run.text) copy.textContent = run.text;
+  }
+  const progress = animation?.effect.getComputedTiming().progress ?? 0;
+  animation?.cancel();
+  const duration = 1000 * spacing / pixelsPerSecond;
+  animation = track.animate([
+    {transform: 'translate3d(0, 0, 0)'},
+    {transform: 'translate3d(' + -spacing + 'px, 0, 0)'},
+  ], {duration, iterations: Infinity});
+  animation.currentTime = duration * progress;
+  if (paused) animation.pause();
 }
 
 function showControls() {
@@ -117,12 +123,8 @@ function togglePaused() {
   paused = !paused;
   pause.textContent = paused ? 'Resume' : 'Pause';
   pause.setAttribute('aria-pressed', String(paused));
-  clearTimeout(controlTimer);
-  cancelAnimationFrame(frame);
-  if (!paused) {
-    previousTime = null;
-    frame = requestAnimationFrame(scrollText);
-  }
+  if (paused) animation?.pause();
+  else animation?.play();
   showControls();
 }
 
@@ -136,15 +138,11 @@ async function start(event) {
   pause.textContent = 'Pause';
   pause.setAttribute('aria-pressed', 'false');
   signText.textContent = current.text;
-  for (const copy of repeats) copy.textContent = current.text;
   editor.inert = true;
   document.body.classList.add('presenting');
   presenter.hidden = false;
   stage.focus();
-  offset = stage.clientWidth * 0.12;
-  previousTime = null;
   measureTrack();
-  frame = requestAnimationFrame(scrollText);
   showControls();
   void keepScreenOn(current);
 
@@ -176,7 +174,8 @@ function exit() {
   run = null;
   gotFullscreen = false;
   clearTimeout(controlTimer);
-  cancelAnimationFrame(frame);
+  animation?.cancel();
+  animation = null;
   unlockOrientation();
   if (isFullscreen()) {
     try { Promise.resolve(document.exitFullscreen?.() ?? document.webkitExitFullscreen?.()).catch(() => {}); } catch {
