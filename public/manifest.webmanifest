@@ -1,6 +1,6 @@
 {
-  "name": "Neon Scroll",
-  "short_name": "Neon Scroll",
+  "name": "GC Song Request",
+  "short_name": "GC Song Request",
   "description": "A full-screen scrolling neon sign for your phone.",
   "start_url": "/",
   "display": "standalone",
