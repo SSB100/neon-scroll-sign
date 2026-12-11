@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="Turn your phone into a full-screen scrolling neon sign.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+  <title>Neon Scroll</title>
+</head>
+<body>
+  <main id="editor" class="editor">
+    <header class="brand">
+      <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>NEON <strong>SCROLL</strong></span>
+    </header>
+
+    <div class="workspace">
+      <div class="intro">
+        <h1>Make it<br><em>seen.</em></h1>
+        <p>Turn your phone into a scrolling neon sign.</p>
+      </div>
+
+      <form class="settings" id="settings">
+        <div class="field-heading">
+          <label for="message">Your message</label>
+          <output id="count" for="message"></output>
+        </div>
+        <textarea id="message" maxlength="240" rows="2" placeholder="Type a message…" spellcheck="false">HELLO THERE!</textarea>
+
+        <fieldset class="palette">
+          <legend>Neon colour</legend>
+          <div class="swatches">
+            <label class="swatch" style="--swatch: #d8ff45"><input type="radio" name="colour" value="lime" checked><span><span class="sr-only">Lime</span></span></label>
+            <label class="swatch" style="--swatch: #62f7ff"><input type="radio" name="colour" value="cyan"><span><span class="sr-only">Cyan</span></span></label>
+            <label class="swatch" style="--swatch: #ff63d1"><input type="radio" name="colour" value="pink"><span><span class="sr-only">Pink</span></span></label>
+            <label class="swatch" style="--swatch: #ffc059"><input type="radio" name="colour" value="amber"><span><span class="sr-only">Amber</span></span></label>
+            <label class="swatch" style="--swatch: #b997ff"><input type="radio" name="colour" value="violet"><span><span class="sr-only">Violet</span></span></label>
+            <label class="swatch" style="--swatch: #ffffff"><input type="radio" name="colour" value="white"><span><span class="sr-only">White</span></span></label>
+          </div>
+        </fieldset>
+
+        <div class="speed">
+          <div class="field-heading">
+            <label for="speed">Scroll speed</label>
+            <output id="speed-value" for="speed"></output>
+          </div>
+          <input id="speed" type="range" min="1" max="10" value="3">
+          <div class="range-labels" aria-hidden="true"><span>Slow</span><span>Fast</span></div>
+        </div>
+
+        <button class="launch" id="launch" type="submit"><span>Show full screen</span><span class="expand-icon" aria-hidden="true"></span></button>
+        <p class="orientation-note">Hold your phone sideways for the biggest text.</p>
+      </form>
+
+      <section class="preview" aria-labelledby="preview-label">
+        <div class="preview-caption"><h2 id="preview-label">Live preview</h2><span aria-hidden="true">LANDSCAPE</span></div>
+        <div class="device">
+          <div class="preview-screen" id="preview-screen"><p id="preview-text">HELLO THERE!</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <section id="presenter" class="presenter" role="dialog" aria-modal="true" aria-label="Full-screen sign" hidden>
+    <div id="stage" class="stage" tabindex="-1">
+      <div class="lane">
+        <div id="track" class="track">
+          <span id="sign-text"></span><span class="repeat-text" aria-hidden="true"></span><span class="repeat-text" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div id="controls" class="controls">
+        <p class="controls-hint">Tap the sign to show controls</p>
+        <button id="pause" type="button" aria-pressed="false">Pause</button>
+        <button id="exit" type="button">Exit</button>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

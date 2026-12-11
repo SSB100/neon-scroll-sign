@@ -1,0 +1,13 @@
+{
+  "name": "Neon Scroll",
+  "short_name": "Neon Scroll",
+  "description": "A full-screen scrolling neon sign for your phone.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101116",
+  "theme_color": "#101116",
+  "icons": [
+    {"src": "/icon.png", "type": "image/png", "sizes": "192x192"},
+    {"src": "/icon-512.png", "type": "image/png", "sizes": "512x512"}
+  ]
+}
